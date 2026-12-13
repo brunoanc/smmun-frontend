@@ -1,20 +1,20 @@
 <script lang="ts">
     import { etiquetaEdicion } from "$lib/data/registro";
 
-    let { text, edition = etiquetaEdicion, tagline = "Enciende tu voz. Comparte lo que te mueve." }: { text: string; edition?: string; tagline?: string } = $props();
+    let { text, edition = etiquetaEdicion, tagline = "Enciende tu voz. Comparte lo que te mueve.", compact = false }: { text: string; edition?: string; tagline?: string; compact?: boolean } = $props();
 </script>
 
-<section class="registration-title">
+<section class="registration-title" class:compact>
     <img class="registration-title__star registration-title__star--left" src="/assets/img/stars/4.svg" alt="" />
     <img class="registration-title__star registration-title__star--right" src="/assets/img/stars/9.svg" alt="" />
 
     <div class="registration-title__inner">
-        <img class="registration-title__logo" src="/assets/img/logos/principal.svg" alt="Logo del SMMUN" />
+        <img class="registration-title__logo" src={compact ? "/brand/logos/primary.png" : "/assets/img/logos/principal.svg"} alt="Logo del SMMUN" />
 
         <div class="registration-title__copy">
             <span>{edition}</span>
             <h1>{text}</h1>
-            <p>{tagline}</p>
+            {#if tagline}<p>{tagline}</p>{/if}
         </div>
     </div>
 </section>
@@ -135,5 +135,32 @@
             bottom: 4%;
             left: -0.5rem;
         }
+    }
+
+    .compact {
+        min-height: 0;
+        padding: clamp(1.5rem, 4vw, 3rem) var(--registration-gutter);
+        border-bottom: 3px solid transparent;
+        border-image: var(--gradient-spark) 1;
+    }
+    .compact .registration-title__inner {
+        width: min(100%, var(--registration-width));
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: start;
+        text-align: left;
+        gap: clamp(1rem, 2vw, 1.75rem);
+    }
+    .compact .registration-title__logo { width: clamp(3.25rem, 7vw, 5.5rem); }
+    .compact h1 {
+        max-width: none;
+        margin-top: .35rem;
+        font-size: clamp(1.75rem, 4vw, 3.25rem);
+        line-height: 1.05;
+    }
+    .compact .registration-title__copy span { color: var(--brand-yellow); }
+    .compact .registration-title__star { width: clamp(2rem, 4vw, 3.5rem); z-index: -1; }
+    @media (max-width: 680px) {
+        .compact .registration-title__star--left { display: none; }
+        .compact .registration-title__star--right { right: -.75rem; opacity: .3; }
     }
 </style>
