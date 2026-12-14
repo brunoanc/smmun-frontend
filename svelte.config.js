@@ -2,7 +2,9 @@ import adapter from "@sveltejs/adapter-static";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 
 const registrationOrigins = new Set(
-    [process.env.VITE_DELEGATION_API_URL, process.env.VITE_FACULTY_API_URL]
+    (process.env.VITE_ENABLE_REGISTRATION === "true"
+        ? [process.env.VITE_DELEGATION_API_URL, process.env.VITE_FACULTY_API_URL]
+        : [])
         .filter(Boolean)
         .map(url => new URL(url).origin)
 );

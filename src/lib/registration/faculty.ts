@@ -2,7 +2,9 @@ export type FacultyStatus = { open: false } | {
     open: true; edition: string; unitAmount: number; instructions: string; privacyUrl: string; privacyVersion: string
 };
 
-const api = import.meta.env.VITE_FACULTY_API_URL?.replace(/\/$/, "");
+const api = import.meta.env.VITE_ENABLE_REGISTRATION === "true"
+    ? import.meta.env.VITE_FACULTY_API_URL?.replace(/\/$/, "")
+    : undefined;
 
 export async function facultyStatus(): Promise<FacultyStatus> {
     if (!api) return { open: false };
@@ -12,6 +14,7 @@ export async function facultyStatus(): Promise<FacultyStatus> {
 }
 
 export async function submitFaculty(payload: object, receipt: File, key: string) {
+    if (!api) throw new Error("unavailable");
     const body = new FormData();
     body.set("payload", JSON.stringify(payload));
     body.set("receipt", receipt);

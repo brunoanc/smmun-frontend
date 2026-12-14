@@ -5,7 +5,9 @@ export type RegistrationStatus = { open: false } | {
     consentVersion: string; medicalConsent: string; guardianConsent: string; hasCapacity: boolean; options: Option[];
 };
 
-const api = import.meta.env.VITE_DELEGATION_API_URL?.replace(/\/$/, "");
+const api = import.meta.env.VITE_ENABLE_REGISTRATION === "true"
+    ? import.meta.env.VITE_DELEGATION_API_URL?.replace(/\/$/, "")
+    : undefined;
 
 export async function delegationRequest(path: string, init?: RequestInit) {
     if (!api) {

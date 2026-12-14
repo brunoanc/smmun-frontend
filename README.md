@@ -6,7 +6,7 @@ Este repositorio contiene el sitio estático de SMMUN 2027, desarrollado con Sve
 
 ## Registro
 
-La página `/registro/` consulta la apertura de cada convocatoria. **Sin una URL de API configurada, el formulario correspondiente permanece cerrado**, incluso si se visita su enlace directo.
+La compilación oficial publica las convocatorias cerradas por defecto. Configura `VITE_ENABLE_REGISTRATION=true` y la URL de cada API para conectar los formularios. La página `/registro/` entonces consulta si cada convocatoria está abierta.
 
 | Ruta | Trámites | Variable de compilación |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ npm run dev
 Para probar los formularios con servicios locales, inicia las funciones de registro y permite el origen exacto de Vite en cada API. En PowerShell, define las variables en la misma terminal antes de iniciar el servidor.
 
 ```powershell
+$env:VITE_ENABLE_REGISTRATION = 'true'
 $env:VITE_DELEGATION_API_URL = 'http://127.0.0.1:54321/functions/v1/delegation-registration'
 $env:VITE_FACULTY_API_URL = 'http://127.0.0.1:54321/functions/v1/faculty-registration'
 npm run dev
@@ -44,7 +45,7 @@ npm run build
 npm run preview
 ```
 
-La compilación genera `build/`. Para verificar el sitio con las convocatorias cerradas, compila en una terminal sin las variables de registro. Revisa la página de convocatorias y las dos rutas directas.
+La compilación genera `build/`. Para publicar con las convocatorias cerradas, deja sin definir `VITE_ENABLE_REGISTRATION`. La compilación omite las URL de registro incluso si están presentes en el entorno. Revisa la página de convocatorias y las dos rutas directas.
 
 Antes de habilitar registros, confirma que las API oficiales acepten el origen del sitio y que delegaciones admita participantes sin el campo `experience`. Configura las URL como variables de proceso al compilar para incorporar sus orígenes a la política de seguridad de contenido. Si cambian las URL, vuelve a compilar. La apertura de cada convocatoria se controla desde su API.
 
