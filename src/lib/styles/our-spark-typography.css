@@ -1,0 +1,34 @@
+.our-spark {
+  font-family: var(--font-primary);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.our-spark h1,
+.our-spark h2,
+.our-spark h3,
+.our-spark h4 {
+  font-weight: 700;
+  line-height: 1.15;
+}
+.our-spark h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.our-spark h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.our-spark h3 {
+  font-size: clamp(1.375rem, 2vw, 1.5rem);
+}
+.our-spark h4 {
+  font-size: clamp(1.125rem, 2vw, 1.25rem);
+}
+.our-spark .spark-hero-title {
+  font-size: clamp(2.5rem, 6vw, 4rem);
+}
+.our-spark .spark-signature {
+  font-family: var(--font-expressive);
+  font-size: clamp(2rem, 4vw, 2.5rem);
+}
+.our-spark .spark-editorial {
+  font-family: var(--font-editorial);
+}

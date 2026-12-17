@@ -1,5 +1,16 @@
 <script lang="ts">
+    import { onMount } from "svelte";
+    import { delegationRequest } from "$lib/registration/delegations";
+    import { facultyStatus } from "$lib/registration/faculty";
     import { registroConfig } from "$lib/data/registro";
+
+    let facultyOpen = $state(false);
+    let delegationsOpen = $state(false);
+
+    onMount(() => {
+        facultyStatus().then(status => { facultyOpen = status.open; }).catch(() => {});
+        delegationRequest("status").then(status => { delegationsOpen = status.open === true; }).catch(() => {});
+    });
 
     const convocatorias = [
         {
@@ -34,15 +45,15 @@
     <img class="hero-star star-right" src="/assets/img/stars/8.svg" alt="" />
     <span>¡Forma parte del SMMUN!</span>
     <h1>Registro {registroConfig.anio}</h1>
-    <p>Muy pronto podrás encontrar aquí las convocatorias para encender tu chispa.</p>
+    <p>Consulta las convocatorias de esta edición.</p>
 </section>
 
-<section class="registration-options" aria-label="Próximas convocatorias">
+<section class="registration-options" aria-label="Convocatorias">
     {#each convocatorias as convocatoria, index}
         <article class:reverse={index % 2 === 1} style="--card-color: {convocatoria.color}">
             <figure>
                 <img src={convocatoria.image} alt={convocatoria.alt} loading={index === 0 ? "eager" : "lazy"} />
-                <span>Próximamente</span>
+                <span>{(index === 0 && delegationsOpen) || (index === 1 && facultyOpen) ? "Abierto" : "Próximamente"}</span>
             </figure>
 
             <div class="card-copy">
@@ -50,15 +61,38 @@
                 <h2>{convocatoria.title}</h2>
                 <p>{convocatoria.text}</p>
                 <strong>{convocatoria.callout}</strong>
-                <button type="button" disabled aria-disabled="true">
-                    Inscripciones próximamente
-                </button>
+                {#if index === 0 && delegationsOpen}
+                    <a class="delegation-link" href="/registro/delegaciones/">Registro de delegaciones</a>
+                {:else if index === 1 && facultyOpen}
+                    <a class="delegation-link" href="/registro/faculty/">Registro de faculty</a>
+                {:else}
+                    <button type="button" disabled aria-disabled="true">
+                        Inscripciones próximamente
+                    </button>
+                {/if}
             </div>
         </article>
     {/each}
 </section>
 
 <style>
+    .delegation-link {
+        display: inline-flex;
+        min-height: 3.5rem;
+        max-width: 100%;
+        align-items: center;
+        justify-content: center;
+        background: #fdca40;
+        color: #190f5b;
+        padding: .85rem 1.5rem;
+        border-radius: .5rem;
+        font-size: 1.125rem;
+        font-weight: 800;
+        line-height: 1.3;
+        text-align: center;
+        text-decoration: none;
+    }
+    .delegation-link:focus-visible { outline: 2px solid #00608a; outline-offset: 3px; }
     .registration-hero {
         position: relative;
         overflow: hidden;
