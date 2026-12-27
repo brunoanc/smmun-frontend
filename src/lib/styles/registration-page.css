@@ -1,0 +1,219 @@
+@font-face {
+    font-family: "Twemoji Country Flags";
+    src: url("country-flag-emoji-polyfill/dist/TwemojiCountryFlags.woff2") format("woff2");
+    unicode-range: U+1F1E6-1F1FF;
+    font-display: swap;
+}
+
+.registration-page {
+    --registration-width: 54rem;
+    --registration-gutter: clamp(1rem, 4vw, 3rem);
+    --form-paper: #f7f6fb;
+    --form-line: #dedbe8;
+    --form-muted: #59536c;
+    background: var(--color-white);
+    color: #29243e;
+    color-scheme: light;
+}
+
+.registration-content {
+    width: min(calc(100% - 2 * var(--registration-gutter)), var(--registration-width));
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem);
+    overflow-wrap: anywhere;
+
+    & :is(h2, h3, legend) { color: var(--brand-indigo); }
+    & h2.thanks {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(1.5rem, 4vw, 2.5rem) clamp(3.25rem, 10vw, 6.5rem);
+        text-align: center;
+        color: white;
+        background: var(--gradient-cosmic);
+        border-radius: var(--radius-lg);
+        text-wrap: balance;
+    }
+    & .thanks::before, & .thanks::after {
+        content: "";
+        position: absolute;
+        width: clamp(3.5rem, 11vw, 7.5rem);
+        aspect-ratio: 1;
+        background: var(--brand-pink);
+        mask: url("/assets/img/stars/3.svg") center / contain no-repeat;
+        left: -1rem;
+        top: -1rem;
+        transform: rotate(-15deg);
+    }
+    & .thanks::after {
+        inset: auto -1rem -1rem auto;
+        mask-image: url("/assets/img/stars/8.svg");
+        background: var(--brand-yellow);
+        transform: rotate(15deg);
+    }
+    & .thanks .fa-clock { color: var(--brand-yellow); }
+    & h2 { margin: 0 0 1rem; }
+    & h3 { font-size: 1.2rem; }
+    & legend { float: none; width: auto; margin: 0; padding-inline: .35rem; font-size: 1.1rem; font-weight: 800; }
+    & .intro, & small { color: var(--form-muted); }
+    & .instructions { white-space: pre-wrap; }
+    & .review summary { cursor: pointer; padding-block: .6rem; font-weight: 700; color: var(--brand-indigo); }
+    & .review dt { color: var(--form-muted); font-size: .9rem; }
+    & .review dd { margin: 0; font-weight: 650; white-space: pre-wrap; }
+    & .review h3 { margin: 0; }
+    & .review-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+    & button.edit {
+        min-height: 2.5rem;
+        padding: .35rem .65rem;
+        background: transparent;
+        color: var(--brand-blue);
+        font-size: .9rem;
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+    & .amount, & .folio {
+        padding: 1rem 1.25rem;
+        margin-bottom: 1.25rem;
+        border-left: .25rem solid var(--brand-yellow);
+        background: var(--form-paper);
+        color: var(--brand-indigo);
+    }
+    & .amount { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; font-weight: 650; }
+    & .amount strong { font-size: clamp(1.35rem, 4vw, 1.65rem); font-variant-numeric: tabular-nums; }
+    & .review .amount { margin-top: .75rem; }
+    & .folio code { display: block; text-wrap: balance; overflow-wrap: break-word; margin-block: .5rem; font-size: 1.1rem; user-select: all; }
+    & .folio small { margin-bottom: 0; }
+    & label.consent { position: relative; padding-left: 1.9rem; font-weight: 500; }
+    & .consent input { position: absolute; top: .2rem; left: 0; margin: 0; width: 1.15rem; height: 1.15rem; }
+    & fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+    & .form-card {
+        margin: 0 0 1.25rem;
+        padding: clamp(1rem, 3vw, 1.5rem);
+        background: var(--color-white);
+        border: 1px solid var(--form-line);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 3px 12px rgb(25 15 91 / 5%);
+    }
+    & .form-card hr {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin: 1.25rem 0;
+        border: 0;
+        border-top: 1px solid var(--form-line);
+    }
+    & :is(.grid, .stacked) > hr { margin-block: .5rem; }
+    & .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.25rem; }
+    & .wide { grid-column: 1 / -1; }
+    & .stacked { display: grid; gap: 1rem; }
+    & .stacked > div > p:first-child { margin-top: 0; }
+    & .phone-field .iti { width: 100%; }
+    & label { display: block; min-width: 0; margin-block: .25rem; font-weight: 650; }
+    & small { display: block; margin-block: .25rem .5rem; font-weight: 400; line-height: 1.45; }
+    & .emoji { font-family: "Twemoji Country Flags", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
+    & .search-select > label::before,
+    & .phone-field > label::before,
+    & label:has(> :required:not([type="radio"], [type="checkbox"]))::before,
+    & label:has(input[type="file"])::before,
+    & label:has(> input[type="checkbox"]:required)::after,
+    & fieldset:has(> .choices input:required) > legend::before {
+        content: "*";
+        color: #b42336;
+        margin-inline: .15em;
+    }
+    & label > :is(input:not([type="radio"], [type="checkbox"]), select, textarea),
+    & .search-select input,
+    & .phone-field input[type="tel"] {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 2.85rem;
+        margin-top: .35rem;
+        padding: .55rem .75rem;
+        border: 1px solid var(--color-input-border);
+        border-radius: var(--radius-md);
+        background: var(--form-paper);
+        color: inherit;
+        font: inherit;
+        font-weight: 500;
+    }
+    & [aria-invalid="true"] { --color-input-border: #b42336; }
+    & [data-valid]:valid { --color-input-border: #238151; }
+    & input:is([type="radio"], [type="checkbox"]) { accent-color: var(--brand-indigo); margin-right: .4rem; }
+    & textarea { min-height: 4.5rem; resize: vertical; }
+    & .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    & .actions .secondary { margin-right: auto; }
+    & button:not(:where(.iti button)), & a.home {
+        min-height: 44px;
+        padding: .55rem 1.2rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        background: var(--brand-yellow);
+        color: var(--brand-indigo);
+        font: inherit;
+        font-weight: 800;
+    }
+    & a.home { display: inline-flex; align-items: center; text-decoration: none; }
+    & button.secondary { background: white; border-color: var(--color-input-border); }
+    & :is(button, select, input[type="checkbox"], input[type="radio"]):enabled,
+    & label:has(> input:is([type="checkbox"], [type="radio"]):enabled) { cursor: pointer; }
+    & button:enabled:hover, & a.home:hover { opacity: .85; border-color: var(--brand-indigo); }
+    & button:enabled:active, & a.home:active { opacity: .7; }
+    & button:disabled { cursor: not-allowed; opacity: .65; }
+    & a { color: var(--brand-blue); text-decoration: underline; }
+    & .message, & .field-error {
+        display: block;
+        padding: .75rem 1rem;
+        border-inline-start: 4px solid var(--brand-yellow);
+        background: #fff8e1;
+    }
+    & :is(.problem, .field-error) {
+        background: #fff1f2;
+        border-color: var(--brand-coral);
+        color: #8c1b2b;
+        font-weight: 600;
+    }
+    & :is(.problem, .field-error)::before {
+        content: "\f06a" / "";
+        font: var(--fa-font-solid);
+        margin-right: .5rem;
+    }
+    & .field-error { margin-top: .35rem; font-size: .9rem; }
+    &, & :is(a, button, input, select, textarea, label, summary, .phone-field, .search-select, [tabindex]) {
+        scroll-margin-block: calc(var(--nav-height, 6rem) + 1rem) 1rem;
+    }
+    &:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 4px; }
+    & .choices label:has(:focus-visible), & .consent:has(input:focus-visible) {
+        background: var(--form-paper);
+        border-radius: .25rem;
+    }
+    & :focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
+}
+
+@media (max-width: 620px) {
+    .registration-content {
+        & h2.thanks { padding: 1.25rem 1rem; font-size: 1.5rem; }
+        & .thanks i { display: block; margin: 0 auto .5rem; }
+        & .thanks::before, & .thanks::after { width: 3.5rem; }
+        & .grid { grid-template-columns: minmax(0, 1fr); }
+        & :is(input, select, textarea) { font-size: max(1rem, 16px); }
+        & :is(button.edit, .consent) { min-height: 44px; }
+        & .actions { gap: 1rem; }
+        & .actions button { flex: 1 1 auto; min-height: 48px; }
+        & .form-card { padding: 1rem; }
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .registration-content :is(button, a.home, input, select, textarea) {
+        transition: opacity .15s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .registration-content :is(input:not([type="radio"], [type="checkbox"]), select, textarea):focus-visible {
+        box-shadow: 0 0 0 5px rgb(0 96 138 / 10%);
+    }
+    .registration-content :is(form:not([hidden]), .review, .folio) {
+        animation: registration-enter .2s ease-out;
+    }
+}
+
+@keyframes registration-enter {
+    from { opacity: 0; transform: translateY(.4rem); }
+}

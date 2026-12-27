@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { registroConfig } from "$lib/data/registro";
+    import { siteConfig } from "#lib/data/site.ts";
 </script>
 
 <section class="resources-coming-soon">
@@ -10,7 +10,7 @@
     <img class="star star-three" src="/assets/img/stars/10.svg" alt="" />
 
     <div class="content">
-        <span class="eyebrow">{registroConfig.edicion}</span>
+        <span class="eyebrow">{siteConfig.edicion}</span>
         <h1>Comités y manuales</h1>
         <p>Próximamente encontrarás los manuales y otros recursos necesarios para que llegues preparado al debate.</p>
 

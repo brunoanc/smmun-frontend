@@ -1,10 +1,11 @@
 <script lang="ts">
     import { page } from "$app/state";
     import { onMount } from "svelte";
-    import { registroConfig } from "$lib/data/registro";
+    import { siteConfig } from "#lib/data/site.ts";
 
-    let { home = false }: { home?: boolean } = $props();
+    let { home = false, registration = false }: { home?: boolean; registration?: boolean } = $props();
 
+    let menuButton: HTMLButtonElement;
     let menuOpen = $state(false);
     let scrolled = $state(false);
 
@@ -35,36 +36,48 @@
     }
 
     function handleKeydown(event: KeyboardEvent) {
-        if (event.key === "Escape") {
+        if (menuOpen && event.key === "Escape") {
             closeMenu();
+            menuButton.focus();
         }
     }
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
 
-<nav class:home class:scrolled class:menu-open={menuOpen} aria-label="Navegación principal">
+<nav class={{ home, scrolled, "menu-open": menuOpen }} aria-label="Navegación principal"
+    onfocusout={event => {
+        if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
+    }}>
     <div class="nav-inner">
-        <a class="brand" href="/" aria-label={`${registroConfig.edicion}, inicio`} onclick={closeMenu}>
+        <a class="brand" href="/" onfocus={closeMenu} aria-label={`${siteConfig.edicion}, inicio`} onclick={closeMenu}>
             <img src="/assets/img/logos/principal.svg" alt="" />
             <span>
-                <strong>{registroConfig.edicion}</strong>
-                <em>{registroConfig.lema}</em>
+                <strong>{siteConfig.edicion}</strong>
+                <em>{siteConfig.lema}</em>
             </span>
         </a>
 
         <div class="desktop-links">
             {#each pages as item}
-                <a class:active={isActive(item.href)} href={item.href} style="--item-color: {item.color}">
+                <a class={{ active: isActive(item.href) }} href={item.href} style="--item-color: {item.color}">
                     <img src="/assets/img/stars/{item.star}" alt="" />
                     <span>{item.label}</span>
                 </a>
             {/each}
         </div>
 
+        {#if registration}
+            <a class="registration-help" href={siteConfig.contactos.whatsapp.url} target="_blank" rel="noopener noreferrer"
+                aria-label="¿Dudas? ¡Contáctanos! Ayuda por WhatsApp en otra pestaña" title="Ayuda por WhatsApp">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                <span>¿Dudas? ¡Contáctanos!</span>
+            </a>
+        {/if}
+
         <button
-            class="hamburger"
-            class:active={menuOpen}
+            bind:this={menuButton}
+            class={["hamburger", { active: menuOpen }]}
             type="button"
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
@@ -77,19 +90,19 @@
         </button>
     </div>
 
-    <div id="mobile-menu" class="mobile-menu" class:active={menuOpen} aria-hidden={!menuOpen}>
+    <div id="mobile-menu" class={["mobile-menu", { active: menuOpen }]} aria-hidden={!menuOpen}>
         <img class="menu-star star-one" src="/assets/img/stars/4.svg" alt="" />
         <img class="menu-star star-two" src="/assets/img/stars/9.svg" alt="" />
         <div class="mobile-brand">
             <img src="/assets/img/logos/principal.svg" alt="Logo SMMUN" />
-            <p>{registroConfig.edicion}</p>
-            <span>{registroConfig.lema}</span>
+            <p>{siteConfig.edicion}</p>
+            <span>{siteConfig.lema}</span>
         </div>
 
         <div class="mobile-links">
             {#each pages as item, index}
                 <a
-                    class:active={isActive(item.href)}
+                    class={{ active: isActive(item.href) }}
                     href={item.href}
                     style="--item-color: {item.color}; --delay: {index * 55}ms"
                     tabindex={menuOpen ? 0 : -1}
@@ -104,6 +117,11 @@
 </nav>
 
 <style>
+    nav :is(a, button):focus-visible {
+        outline: 3px solid #fdca40;
+        outline-offset: 3px;
+    }
+
     nav {
         position: fixed;
         inset: 0 0 auto;
@@ -223,6 +241,35 @@
         object-fit: contain;
     }
 
+    .registration-help {
+        position: fixed;
+        right: max(1rem, env(safe-area-inset-right));
+        bottom: max(1rem, env(safe-area-inset-bottom));
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-width: 3rem;
+        height: 3rem;
+        padding-inline: .75rem;
+        border-radius: 2rem;
+        background: var(--pink);
+        color: var(--navy);
+        box-shadow: 0 .25rem 1rem rgb(25 15 91 / 20%);
+        font-size: .875rem;
+        font-weight: 800;
+        text-decoration: none;
+        transition: background-color 180ms ease;
+    }
+
+    .registration-help i { width: 1em; font-size: 1.5rem; }
+    .registration-help:hover { background: var(--yellow); }
+    .registration-help:focus-visible { box-shadow: 0 0 0 3px var(--navy); }
+
+    @media (max-width: 32rem), (min-width: 1025px) and (max-width: 85rem) {
+        .registration-help span { display: none; }
+    }
+
     .hamburger,
     .mobile-menu {
         display: none;
@@ -250,6 +297,13 @@
         .desktop-links {
             display: none;
         }
+
+        .registration-help {
+            position: static;
+            margin-left: auto;
+        }
+
+        .menu-open .registration-help { visibility: hidden; }
 
         .hamburger {
             position: relative;

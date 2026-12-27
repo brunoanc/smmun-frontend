@@ -1,9 +1,9 @@
 import type { PageLoad } from "./$types";
-import { registroConfig } from "$lib/data/registro";
+import { siteConfig } from "#lib/data/site.ts";
 
 export const load: PageLoad = () => {
     return {
-        title: `Registro | ${registroConfig.edicion}`,
-        description: `Consulta próximamente las convocatorias de delegaciones, faculty y staff de ${registroConfig.edicion}.`
+        title: `Registro | ${siteConfig.edicion}`,
+        description: `Consulta las convocatorias de delegaciones, faculty y staff de ${siteConfig.edicion}.`
     };
 };

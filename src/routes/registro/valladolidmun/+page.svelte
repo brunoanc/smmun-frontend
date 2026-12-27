@@ -1,5 +1,5 @@
 <script lang="ts">
-    import TituloRegistro from "$lib/components/TituloRegistro.svelte";
+    import TituloRegistro from "#lib/components/TituloRegistro.svelte";
 </script>
 
 <TituloRegistro text="ValladolidMUN 2026" edition="Inscripciones cerradas" tagline="El derecho a imaginar" />

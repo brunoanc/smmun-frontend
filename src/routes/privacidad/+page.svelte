@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { draftHours } from "#lib/registration/drafts.ts";
     import type { PageData } from './$types';
 
     let { data }: { data: PageData } = $props();
@@ -12,41 +13,44 @@
 
 <section class="privacy">
     <header>
-        <span class="eyebrow">SMMUN · ValladolidMUN</span>
+        <span class="eyebrow">SMMUN</span>
         <h1>Aviso de privacidad integral</h1>
-        <p>Aviso de privacidad de los registros realizados en smmun.com, incluido ValladolidMUN 2026: El derecho a imaginar.</p>
-        <span class="updated">Versión del 28 de septiembre de 2026</span>
+        <p>Este aviso se aplica a los registros de SMMUN realizados en smmun.com.</p>
+        <span class="updated">Versión del {new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: "UTC" }).format(new Date(privacidad.version))}</span>
     </header>
     <article>
         <section data-nosnippet>
             <h2>Quién trata tus datos</h2>
-            <p>{privacidad.responsable}, como responsable del tratamiento de los datos de registro del equipo independiente de SMMUN y ValladolidMUN, utiliza los datos para organizar los eventos y atender las solicitudes relacionadas con tu inscripción.</p>
+            <p>{privacidad.responsable} es responsable del tratamiento de tus datos de registro y los utiliza para organizar el SMMUN y atender las solicitudes relacionadas con tu inscripción.</p>
             <p>Domicilio para oír y recibir notificaciones: {privacidad.domicilio}.</p>
             <p>Contacto: <a href={`mailto:${privacidad.correo}`}>{privacidad.correo}</a>.</p>
         </section>
         <section>
             <h2>Qué datos recoge el registro</h2>
             <ul>
-                <li>Nombre, apellidos, pronombres, correo electrónico, edad, teléfono y escuela o institución.</li>
+                <li>Nombre, apellidos, fecha de nacimiento, correo electrónico, teléfono, escuela y nivel educativo.</li>
                 <li>Los registros realizados con versiones anteriores del formulario pueden incluir una matrícula. El formulario actual ya no solicita ese dato.</li>
                 <li>Nombre, parentesco y teléfono de tu contacto de emergencia.</li>
-                <li>Modalidad de delegación y, cuando corresponde, nombre y correo de la persona Faculty o asesora.</li>
+                <li>Modalidad de participación y, cuando corresponda, código individual de registro.</li>
+                <li>En el registro de faculty, institución, nombre, cargo y datos de contacto de la persona asesora, así como los nombres y apellidos de los integrantes de la delegación.</li>
                 <li>Preferencias de comités y delegaciones, folio y datos necesarios para identificar tu solicitud.</li>
                 <li>Cuando corresponde pagar: importe y comprobante de pago, que puede incluir datos personales y financieros de quien realizó el pago. No adjuntes información ajena a la comprobación del pago.</li>
             </ul>
-            <p>El campo de alergias o condiciones médicas es opcional. La información de salud que decidas proporcionar es un dato personal sensible y se utilizará para prever necesidades de atención y actuar ante emergencias relacionadas con el evento.</p>
+            <p>El campo de necesidades específicas es opcional. La información de salud que decidas proporcionar es un dato personal sensible y se utilizará para prever necesidades de atención y actuar ante emergencias relacionadas con el evento.</p>
             <p>Si proporcionas datos de tu contacto de emergencia, Faculty o de quien realizó el pago, informa a esa persona sobre este aviso y asegúrate de contar con autorización para compartirlos.</p>
         </section>
         <section>
             <h2>Para qué se utilizan</h2>
             <p>Para tramitar y confirmar tu inscripción, asignar comités y delegaciones, comunicar información del evento, verificar pagos, y contactar a la persona indicada ante una emergencia.</p>
-            <p>La información de salud es voluntaria: puedes dejar el campo vacío y completar el registro. El registro no incluye una suscripción a publicidad ni autoriza publicar tus datos personales.</p>
+            <p>La información de salud es voluntaria: puedes dejar el campo vacío y completar el registro.</p>
+            <p>El registro no incluye una suscripción a publicidad. Durante el evento podrán realizarse fotografías y grabaciones con fines de documentación, difusión institucional y promoción del SMMUN. El uso de tu imagen y voz estará sujeto a las autorizaciones correspondientes.</p>
         </section>
         <section>
             <h2>Dónde se guardan y quién puede acceder</h2>
-            <p>El registro utiliza Google Apps Script y Google Sheets para procesar y guardar los datos, y Google Drive para almacenar los comprobantes. Estos servicios son prestados por Google y pueden procesar información fuera de México. Puedes consultar la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">política de privacidad de Google</a>.</p>
-            <p>El acceso debe limitarse a las personas de la organización que necesiten gestionar inscripciones, pagos, validación universitaria o atención de emergencias. Los comprobantes no se publican mediante enlaces de acceso abierto.</p>
-
+            <p>Usamos <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Supabase</a> para procesar las solicitudes y guardar los datos del registro, incluida la información de salud que decidas compartir. Los comprobantes de pago se guardan en un espacio privado de Supabase Storage y no se publican mediante enlaces de acceso abierto.</p>
+            <p>El personal autorizado del Comité Organizador utiliza un panel alojado en <a href="https://vercel.com/legal/privacy-notice" target="_blank" rel="noopener noreferrer">Vercel</a>. El acceso debe limitarse a quienes necesiten gestionar inscripciones, asignaciones, pagos o emergencias.</p>
+            <p>Usamos <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">Resend</a> para enviar acuses, asignaciones y códigos de registro. Este servicio procesa la dirección de correo de destino y el contenido de cada mensaje.</p>
+            <p>Estos proveedores pueden procesar datos fuera de México. Los enlaces anteriores llevan a sus avisos de privacidad.</p>
         </section>
         <section>
             <h2>Conservación</h2>
@@ -64,14 +68,21 @@
         </section>
         <section>
             <h2>Almacenamiento en tu navegador y servicios externos</h2>
-            <p>El formulario guarda un borrador en el almacenamiento de sesión de tu navegador para recuperar los datos al recargar y evitar duplicados en los reintentos. El borrador incluye los campos del formulario y tus preferencias, pero no el archivo del comprobante. Se elimina al confirmar el registro; en equipos compartidos, cierra la pestaña al terminar.</p>
+            <p>Si tu navegador lo permite, guardamos automáticamente un borrador en el almacenamiento local de este navegador. Incluye los datos que ingreses, como tus preferencias, códigos individuales, necesidades específicas o la lista de integrantes.</p>
+            <p>Puedes retomar o descartar el borrador desde otra pestaña del mismo navegador y perfil. Si el navegador no permite coordinar los cambios entre pestañas, guardamos el progreso solo en la sesión de la pestaña actual. En ese caso, mantén la pestaña abierta para conservarlo.</p>
+            <p>No guardamos el archivo del comprobante ni la aceptación del reglamento. Al retomar tu solicitud, tendrás que confirmar tus datos y, cuando corresponda, volver a validar los códigos y adjuntar el comprobante.</p>
+            <p>Al enviar tu solicitud, guardamos junto al borrador una referencia para consultar el estado del envío y recuperar el folio. Si no podemos guardar el borrador, intentamos conservar solo la referencia en la sesión de esta pestaña.</p>
+            <p>Mientras el envío esté pendiente, el borrador y la referencia pueden permanecer en el almacenamiento local aunque recargues la página, cierres la pestaña o salgas del navegador. Puedes usar «Borrar datos» para eliminar el borrador y conservar solo la referencia.</p>
+            <p>Cuando tu navegador recibe la confirmación, eliminamos el borrador y conservamos solo la referencia hasta mostrarte el folio. Si la solicitud se rechaza, eliminamos la referencia y puedes corregir el borrador si aún está guardado.</p>
+            <p>El borrador caduca después de {draftHours} horas sin cambios. Al enviar la solicitud, comienza un plazo de {draftHours} horas para el borrador y la referencia. Consultar el estado no prolonga ese plazo. Si no podemos eliminar los datos vencidos de inmediato, los eliminamos en la próxima visita en que el navegador lo permita.</p>
+            <p>Si compartes el equipo, descarta el borrador o usa «Borrar datos» antes de salir. Otras personas con acceso al mismo perfil del navegador podrán consultar el folio mientras se conserve la referencia.</p>
             <p>La página principal muestra contenido de Instagram mediante Behold. Al cargar contenido o servicios externos, sus proveedores pueden recibir información técnica, como tu dirección IP y datos del navegador. Sus prácticas se describen en sus propios avisos de privacidad.</p>
         </section>
         <section>
             <h2>Cambios a este aviso</h2>
             <p>Las actualizaciones se publicarán en esta página con su nueva fecha o versión. Si se propone un uso que requiera un consentimiento adicional, se solicitará antes de realizarlo.</p>
         </section>
-        <a class="back" href="/registro/valladolidmun/">Volver al registro →</a>
+        <a class="back" href="/registro/">Volver al registro →</a>
     </article>
 </section>
 

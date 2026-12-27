@@ -1,9 +1,9 @@
 import type { PageLoad } from "./$types";
-import { registroConfig } from "$lib/data/registro";
+import { siteConfig } from "#lib/data/site.ts";
 
 export const load: PageLoad = () => {
     return {
-        title: `¿Quiénes somos? | ${registroConfig.edicion}`,
+        title: `¿Quiénes somos? | ${siteConfig.edicion}`,
         description: "Conoce la misión, visión e historia del Modelo de Naciones Unidas del Sureste Mexicano."
     };
 };

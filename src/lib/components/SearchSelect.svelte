@@ -1,428 +1,339 @@
 <script lang="ts">
     import { tick } from "svelte";
+    import { showFieldError } from "#lib/registration/fieldValidation.ts";
+    import { searchKey, splitMatch, type PreferenceOption } from "#lib/registration/preferenceOptions.ts";
 
-    type SelectOption = {
-        value: string;
+    let { id, label, placeholder, options, value, disabledValues, onchange }: {
+        id: string;
         label: string;
-        searchText?: string;
-        detail?: string;
-        icon?: string;
-        group?: string;
-        disabled?: boolean;
-        hidden?: boolean;
-    };
-
-    let {
-        name,
-        options = [],
-        value = $bindable(""),
-        placeholder = "Selecciona una opción",
-        searchPlaceholder = "Buscar…",
-        ariaLabel = placeholder,
-        searchable = false,
-        required = false,
-        disabled = false,
-        onchange
-    }: {
-        name: string;
-        options?: SelectOption[];
-        value?: string;
-        placeholder?: string;
-        searchPlaceholder?: string;
-        ariaLabel?: string;
-        searchable?: boolean;
-        required?: boolean;
-        disabled?: boolean;
-        onchange?: (event: Event) => void;
+        placeholder: string;
+        options: PreferenceOption[];
+        value: string;
+        disabledValues: string[];
+        onchange: (value: string) => void;
     } = $props();
 
+    const helpId = $props.id();
+    let field: HTMLDivElement;
+    let input: HTMLInputElement;
     let open = $state(false);
+    let overlay = $state<{ top: number; height: number }>();
+    let above = $state(false);
+    let space = $state(0);
+    let announcement = $state("");
     let query = $state("");
-    let container: HTMLDivElement;
-    let nativeSelect: HTMLSelectElement;
-    let trigger: HTMLButtonElement;
-    let searchInput = $state<HTMLInputElement>();
+    let active = $state(-1);
+    const selected = $derived(options.find(option => option.value === value));
+    const display = $derived(selected?.abbreviation
+        ? selected.abbreviation + " - " + selected.label : selected?.label ?? "");
+    const key = $derived(searchKey(query));
+    const matches = $derived.by(() => {
+        if (!key) return options;
+        const exact: PreferenceOption[] = [];
+        const partial: PreferenceOption[] = [];
+        for (const option of options) {
+            const short = searchKey(option.abbreviation ?? option.alias ?? "");
+            if (short === key) exact.push(option);
+            else if (short.includes(key) || searchKey(option.label).includes(key) ||
+                (option.group && searchKey(option.group).includes(key))) partial.push(option);
+        }
+        return [...exact, ...partial];
+    });
 
-    const selectedOption = $derived(options.find((option) => option.value === value));
-    const visibleOptions = $derived.by(() => {
-        const normalizedQuery = normalize(query);
+    function enabled(option: PreferenceOption) {
+        return !disabledValues.includes(option.value);
+    }
 
-        return options.filter((option) => {
-            if (option.hidden) return false;
-            if (!normalizedQuery) return true;
+    function visibleBounds() {
+        const viewport = window.visualViewport;
+        const offset = viewport?.offsetTop ?? 0;
+        const top = Math.max(offset, document.querySelector("nav")?.getBoundingClientRect().bottom ?? 0);
+        return { offset, top, bottom: offset + (viewport?.height ?? window.innerHeight) };
+    }
 
-            return normalize(`${option.label} ${option.searchText ?? ""} ${option.detail ?? ""}`).includes(normalizedQuery);
+    $effect(() => {
+        if (!open) return;
+        const main = input.closest("main");
+        const controller = new AbortController();
+        const { signal } = controller;
+
+        function position(event?: Event) {
+            const { offset, top, bottom } = visibleBounds();
+            const height = input.offsetHeight;
+            // Reserva espacio para una opción completa cuando el teclado cubre la página.
+            if (bottom - top < height + 104) {
+                overlay = { top: offset, height: bottom - offset };
+                return;
+            }
+            overlay = undefined;
+            if (event?.type !== "scroll") {
+                const start = field.getBoundingClientRect().top;
+                const end = start + height;
+                const cramped = Math.max(start - top, bottom - end) < 144;
+                if (end > bottom || start < top || cramped) {
+                    const delta = end > bottom ? end - bottom + 4 : start - top - 4;
+                    window.scrollBy({ top: delta, behavior: "instant" });
+                }
+            }
+            const rect = field.getBoundingClientRect();
+            const bounds = main?.getBoundingClientRect();
+            const before = rect.top - Math.max(top, bounds?.top ?? top);
+            const after = Math.min(bottom, bounds?.bottom ?? bottom) - rect.top - height;
+            const openAbove = before > after && after < 304;
+            above = openAbove;
+            space = Math.max(0, (openAbove ? before : after) - 10);
+        }
+
+        position();
+        for (const target of [window, window.visualViewport]) {
+            target?.addEventListener("resize", position, { signal });
+            target?.addEventListener("scroll", position, { signal, passive: true });
+        }
+        return () => controller.abort();
+    });
+
+    $effect(() => {
+        if (!open) return;
+        const count = matches.length;
+        const available = matches.filter(enabled).length;
+        const results = count === 1 ? "1 resultado" : count + " resultados";
+        const term = query.trim() ? " para «" + query.trim() + "»" : "";
+        const message = (count ? results : "Sin resultados") + term + "." +
+            (count > available ? " " + available + (available === 1 ? " disponible." : " disponibles.") : "");
+        const timer = window.setTimeout(() => announcement = message, 200);
+        return () => window.clearTimeout(timer);
+    });
+
+    const optionId = (option: PreferenceOption) => id + "-option-" + encodeURIComponent(option.value);
+    const activeId = $derived(open && matches[active] ? optionId(matches[active]) : undefined);
+    $effect(() => {
+        if (!open) return;
+        const term = query;
+        const option = matches[active];
+        if (!option) return;
+        void tick().then(() => {
+            if (!open || term !== query || option !== matches[active]) return;
+            const item = document.getElementById(optionId(option));
+            const list = item?.parentElement;
+            if (item && list) list.scrollTop = item.offsetTop - Math.max(0, (list.clientHeight - item.offsetHeight) / 2);
         });
     });
-    const groupedOptions = $derived.by(() => {
-        const groups = new Map<string, SelectOption[]>();
 
-        for (const option of visibleOptions) {
-            const group = option.group ?? "";
-            groups.set(group, [...(groups.get(group) ?? []), option]);
-        }
-
-        return [...groups.entries()];
-    });
-
-    function normalize(text: string) {
-        return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
+    function keepActiveVisible(list: HTMLDivElement) {
+        const observer = new ResizeObserver(() => {
+            const item = list.querySelector<HTMLElement>(".active");
+            if (!item) return;
+            const top = item.offsetTop;
+            const bottom = top + item.offsetHeight;
+            if (top < list.scrollTop) list.scrollTop = top;
+            else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = Math.min(top, bottom - list.clientHeight);
+        });
+        observer.observe(list);
+        return () => observer.disconnect();
     }
 
-    async function toggle() {
-        if (disabled) return;
-        open = !open;
-        query = "";
-
-        if (open && searchable) {
-            await tick();
-            searchInput?.focus();
-        }
-    }
-
-    async function choose(option: SelectOption) {
-        if (option.disabled) return;
-
-        value = option.value;
+    async function close() {
         open = false;
-        query = "";
+        announcement = "";
+        if (!overlay) return;
+        overlay = undefined;
         await tick();
-        nativeSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        trigger.focus();
+        if (open || document.activeElement !== input) return;
+        const { top, bottom } = visibleBounds();
+        const rect = field.getBoundingClientRect();
+        if (rect.top < top || rect.bottom > bottom) {
+            window.scrollBy({ top: rect.top - top - 4, behavior: "instant" });
+        }
     }
 
-    function handleNativeChange(event: Event) {
-        value = (event.currentTarget as HTMLSelectElement).value;
-        onchange?.(event);
+    function toggle() {
+        input.focus({ preventScroll: true });
+        if (open) close();
+        else expand();
     }
 
-    async function handleInvalid(event: Event) {
-        event.preventDefault();
+    function expand(text = "") {
+        if (!open) announcement = "";
+        query = text;
         open = true;
+        const current = matches.findIndex(option => option.value === value);
+        active = !text && current >= 0 ? current : matches.findIndex(enabled);
+    }
+
+    async function choose(option: PreferenceOption) {
+        if (!enabled(option)) return;
+        close();
+        if (value !== option.value) onchange(option.value);
         await tick();
-        trigger.focus();
+        announcement = "Seleccionaste " + display + ".";
+        showFieldError(input);
+        input.setSelectionRange(0, 0);
     }
 
-    function handleWindowClick(event: MouseEvent) {
-        if (open && !container.contains(event.target as Node)) {
-            open = false;
-            query = "";
-        }
-    }
-
-    function handleWindowKeydown(event: KeyboardEvent) {
-        if (open && event.key === "Escape") {
-            open = false;
-            query = "";
-            trigger.focus();
-        }
-    }
-
-    function handleTriggerKeydown(event: KeyboardEvent) {
-        if (["ArrowDown", "Enter", " "].includes(event.key)) {
+    function keydown(event: KeyboardEvent) {
+        if (event.isComposing) return;
+        if (event.key === "Escape" && open) {
             event.preventDefault();
-            if (!open) toggle();
+            close();
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            if (!open) expand();
+            else if (matches[active]) void choose(matches[active]);
+        } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            if (!open) return expand();
+            const direction = event.key === "ArrowDown" ? 1 : -1;
+            for (let i = active + direction; matches[i]; i += direction) {
+                if (enabled(matches[i])) {
+                    active = i;
+                    break;
+                }
+            }
         }
     }
 </script>
 
-<svelte:window onclick={handleWindowClick} onkeydown={handleWindowKeydown} />
+{#snippet highlighted(text: string)}
+    {const parts = $derived(splitMatch(text, key))}
+    {#if parts}{parts[0]}<mark>{parts[1]}</mark>{parts[2]}{:else}{text}{/if}
+{/snippet}
 
-<div class="search-select" class:open bind:this={container}>
-    <select
-        class="native-select"
-        bind:this={nativeSelect}
-        bind:value
-        id="{name}__native"
-        {name}
-        {required}
-        {disabled}
-        tabindex="-1"
-        aria-hidden="true"
-        onchange={handleNativeChange}
-        oninvalid={handleInvalid}
-    >
-        <option value="" disabled>{placeholder}</option>
-        {#each options as option}
-            <option value={option.value} disabled={option.disabled} hidden={option.hidden}>{option.label}</option>
-        {/each}
-    </select>
-
-    <button
-        class="select-trigger"
-        class:placeholder={!selectedOption}
-        bind:this={trigger}
-        id={name}
-        type="button"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        {disabled}
-        onclick={toggle}
-        onkeydown={handleTriggerKeydown}
-    >
-        <span class="selected-value">
-            {#if selectedOption?.icon}<span class="option-icon">{selectedOption.icon}</span>{/if}
-            <span>{selectedOption?.label ?? placeholder}</span>
-        </span>
-        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
-    </button>
-
-    {#if open}
-        <div class="select-popover">
-            {#if searchable}
-                <label class="search-box">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <span class="visually-hidden">Buscar opciones</span>
-                    <input bind:this={searchInput} bind:value={query} type="search" placeholder={searchPlaceholder} autocomplete="off" />
-                </label>
-            {/if}
-
-            <div class="option-list" role="listbox" aria-label={ariaLabel}>
-                {#if visibleOptions.length === 0}
-                    <p class="empty-state">No encontramos resultados.</p>
-                {:else}
-                    {#each groupedOptions as [group, groupOptions]}
-                        {#if group}<div class="option-group">{group}</div>{/if}
-                        {#each groupOptions as option}
-                            <button
-                                class="select-option"
-                                class:selected={option.value === value}
-                                type="button"
-                                role="option"
-                                aria-selected={option.value === value}
-                                disabled={option.disabled}
-                                onclick={() => choose(option)}
-                            >
-                                {#if option.icon}<span class="option-icon">{option.icon}</span>{/if}
-                                <span class="option-copy">
-                                    <strong>{option.label}</strong>
-                                    {#if option.detail}<small>{option.detail}</small>{/if}
-                                </span>
-                                {#if option.value === value}<i class="fa-solid fa-check" aria-hidden="true"></i>{/if}
-                            </button>
-                        {/each}
-                    {/each}
+<div class="search-select">
+    <label for={id}>{label}</label>
+    <span hidden id={helpId}>Escribe para buscar. Usa las flechas para recorrer las opciones, Enter para elegir y Escape para cerrar.</span>
+    <span class="announcement" role="status" aria-live="polite" aria-atomic="true">{announcement}</span>
+    <div class="field" bind:this={field}>
+        {#if selected}
+            <span class="selection" aria-hidden="true"><span class="emoji">{selected.emoji}</span>{display}</span>
+        {/if}
+        <div class={["control", { overlay }]} style:top={overlay && overlay.top + "px"} style:height={overlay && overlay.height + "px"}>
+            <input bind:this={input} {id} type="text" required autocomplete="off" spellcheck="false"
+                role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? id + "-list" : undefined}
+                aria-activedescendant={activeId} aria-describedby={helpId}
+                data-selection={value} value={open ? query : display}
+                placeholder={open ? placeholder : "Selecciona una opción"}
+                onclick={() => { if (!open) expand(); }}
+                onbeforeinput={() => { if (!open) input.select(); }}
+                oninput={event => expand(event.currentTarget.value)}
+                onblur={close} onkeydown={keydown} />
+            {#if open}
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                {#if query}
+                    <button class="action clear" type="button" aria-label="Limpiar búsqueda" tabindex="-1"
+                        onmousedown={event => event.preventDefault()} onclick={() => expand()}>
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 {/if}
-            </div>
+            {/if}
+            <button class="action" type="button" tabindex="-1" aria-label={open ? "Cerrar opciones" : "Abrir opciones"}
+                onmousedown={event => event.preventDefault()} onclick={toggle}>
+                <i class={["fa-solid", open ? "fa-chevron-up" : "fa-chevron-down"]} aria-hidden="true"></i>
+            </button>
+            {#if open}
+                <div class={["results", { above, compact: overlay || space < 136 }]} style:--space={space + "px"} role="listbox" tabindex="-1" id={id + "-list"} aria-label={label}
+                    {@attach keepActiveVisible} onmousedown={event => event.preventDefault()}>
+                    {#each matches as option, i (option.value)}
+                        {#if option.group && option.group !== matches[i-1]?.group}
+                            <div class="group" role="presentation">{@render highlighted(option.group)}</div>
+                        {/if}
+                        <button type="button" tabindex="-1" role="option" id={optionId(option)}
+                            aria-posinset={i + 1} aria-setsize={matches.length}
+                            aria-selected={option.value === value} aria-disabled={!enabled(option)}
+                            class={["option", { active: i === active }]} onclick={() => choose(option)}>
+                            <span class="emoji" aria-hidden="true">{option.emoji}</span>
+                            <span class="name">
+                                {@render highlighted(option.label)}
+                                {#if option.alias && key && searchKey(option.alias).includes(key) && !searchKey(option.label).includes(key)}
+                                    <span class="alias">{@render highlighted(option.alias)}</span>
+                                {/if}
+                                {#if !enabled(option)}<span class="used">Ya seleccionado</span>{/if}
+                            </span>
+                            {#if option.abbreviation}
+                                <span class="short">{@render highlighted(option.abbreviation)}</span>
+                            {/if}
+                            {#if option.value === value}<i class="fa-solid fa-check" aria-hidden="true"></i>{/if}
+                        </button>
+                    {:else}
+                        <p aria-hidden="true">No encontramos resultados para «{query.trim()}».</p>
+                    {/each}
+                </div>
+            {/if}
         </div>
-    {/if}
+    </div>
 </div>
 
 <style>
-    .search-select {
-        position: relative;
-        width: 100%;
-        margin-bottom: 1.15rem;
+    .search-select { position: relative; }
+    .announcement { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .field { display: grid; min-height: 2.85rem; margin-top: .35rem; }
+    .control { grid-area: 1 / 1; min-width: 0; display: grid; position: relative; align-items: center; }
+    .control:has([aria-expanded="true"]) { align-self: start; }
+    .field:has([aria-expanded="true"]) .selection { visibility: hidden; }
+    .search-select .control input {
+        grid-area: 1 / 1; height: 100%; margin: 0; padding-inline-end: 2.8rem; cursor: pointer;
     }
-
-    .native-select {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: 0;
-        padding: 0;
-        opacity: 0;
-        pointer-events: none;
+    .control input[aria-expanded="true"] {
+        cursor: text; border-color: var(--brand-blue); background: white; padding-inline-start: 2.6rem;
     }
-
-    .select-trigger {
-        width: 100%;
-        min-height: 3.2rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 0.72rem 1rem;
-        border: 1.5px solid #d8d3e9;
-        border-radius: 0.85rem;
-        color: var(--ink);
-        text-align: left;
-        background: #fcfbff;
-        font-size: 0.95rem;
-        box-shadow: none;
-        transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    .control:has(.clear) input { padding-inline-end: 5.5rem; }
+    .selection {
+        grid-area: 1 / 1; z-index: 1; display: flex; gap: .7rem; align-items: center;
+        background: var(--form-paper); border-radius: var(--radius-md) 0 0 var(--radius-md);
+        margin: 1px 2.8rem 1px 1px; padding: .6rem 0 .6rem .75rem;
+        line-height: 1.4; pointer-events: none; font-weight: 500;
     }
-
-    .select-trigger:hover,
-    .select-trigger:focus-visible,
-    .open .select-trigger {
-        border-color: var(--pink);
-        outline: 0;
-        background: #ffffff;
-        box-shadow: 0 0 0 0.24rem rgba(255, 87, 182, 0.13);
+    .control > i { position: absolute; left: .85rem; pointer-events: none; color: var(--brand-indigo); }
+    .control button.action {
+        position: absolute; right: 0; width: 2.75rem; padding: 0; font-size: .9rem;
+        color: var(--brand-indigo); background: transparent;
     }
-
-    :global(.was-validated) .native-select:invalid + .select-trigger {
-        border-color: var(--coral);
+    .control button.clear { right: 2.75rem; font-size: 1.1rem; }
+    .control button.action:hover { background: #ebe8f6; }
+    .emoji { font-size: 1.2rem; }
+    mark { background: #ffea9d; color: var(--brand-indigo); border-radius: .15rem; font-weight: 750; }
+    .alias, .used { display: block; font-size: .82rem; font-weight: 650; color: var(--form-muted); }
+    .results {
+        position: absolute; inset-inline: 0; top: calc(100% + .35rem); z-index: 10;
+        padding: .35rem; max-height: min(19rem, var(--space)); overflow-y: auto; overscroll-behavior: contain;
+        transition-property: none;
+        background: white; border: 1px solid var(--form-line); border-radius: var(--radius-md);
+        box-shadow: 0 .6rem 1.65rem rgb(25 15 91 / 15%);
     }
-
-    .select-trigger.placeholder {
-        color: #777287;
+    .results.above { bottom: calc(100% + .35rem); top: auto; }
+    .control.overlay {
+        position: fixed; inset-inline: 0; z-index: 52; padding: .375rem; gap: .375rem;
+        grid-template-rows: 2.85rem minmax(0, 1fr); background: white;
     }
-
-    .selected-value {
-        min-width: 0;
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
+    .control.overlay > :is(i, button.action) { position: relative; grid-area: 1 / 1; }
+    .overlay > i { justify-self: start; }
+    .overlay > button.action { justify-self: end; }
+    .control.overlay .results { position: relative; inset: auto; max-height: none; align-self: stretch; }
+    .results button.option {
+        display: flex; width: 100%; gap: .75rem; align-items: center; padding: .65rem .75rem;
+        background: white; color: inherit; text-align: left; font-weight: 500; line-height: 1.4;
     }
-
-    .selected-value > span:last-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+    .results button.option[aria-disabled="true"] { color: var(--form-muted); border-color: transparent; opacity: 1; cursor: not-allowed; }
+    .results button.option.active, .results button.option[aria-disabled="false"]:hover { background: var(--form-paper); color: var(--brand-indigo); }
+    .results button.option.active { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) {
+        .results * { transition-property: none; }
     }
-
-    .select-trigger > i {
-        color: var(--navy);
-        font-size: 0.75rem;
-        transition: transform 160ms ease;
+    @media (forced-colors: active) {
+        .results button.option.active { outline-color: Highlight; }
     }
-
-    .open .select-trigger > i {
-        transform: rotate(180deg);
-    }
-
-    .select-popover {
-        position: absolute;
-        top: calc(100% + 0.45rem);
-        right: 0;
-        left: 0;
-        z-index: 40;
-        overflow: hidden;
-        border: 1px solid rgba(25, 15, 91, 0.12);
-        border-radius: 1rem;
-        background: #ffffff;
-        box-shadow: 0 1.25rem 3rem rgba(25, 15, 91, 0.18);
-    }
-
-    .search-box {
-        display: flex;
-        align-items: center;
-        gap: 0.7rem;
-        margin: 0;
-        padding: 0.8rem;
-        border-bottom: 1px solid rgba(25, 15, 91, 0.09);
-        color: var(--navy);
-    }
-
-    .search-box input {
-        width: 100%;
-        min-height: 2.65rem;
-        margin: 0;
-        padding: 0.55rem 0.7rem;
-        border: 0;
-        border-radius: 0.65rem;
-        outline: 0;
-        color: var(--ink);
-        background: #f7f5ff;
-        font: inherit;
-    }
-
-    .option-list {
-        max-height: min(20rem, 48vh);
-        overflow-y: auto;
-        padding: 0.45rem;
-        overscroll-behavior: contain;
-    }
-
-    .option-group {
-        padding: 0.75rem 0.75rem 0.4rem;
-        color: var(--pink);
-        font-size: 0.67rem;
-        font-weight: 850;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-    }
-
-    .select-option {
-        width: 100%;
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.75rem;
-        padding: 0.78rem;
-        border: 0;
-        border-radius: 0.75rem;
-        color: var(--ink);
-        text-align: left;
-        background: transparent;
-        font: inherit;
-        cursor: pointer;
-    }
-
-    .select-option:hover,
-    .select-option:focus-visible {
-        outline: 0;
-        background: #f3f0ff;
-    }
-
-    .select-option.selected {
-        color: var(--navy);
-        background: rgba(253, 202, 64, 0.18);
-    }
-
-    .select-option:disabled {
-        color: #a29dad;
-        cursor: not-allowed;
-        opacity: 0.64;
-    }
-
-    .option-icon {
-        flex: 0 0 auto;
-        font-family: "Twemoji Country Flags", "Raleway", sans-serif;
-        font-size: 1.15rem;
-    }
-
-    .option-copy {
-        min-width: 0;
-        display: grid;
-        gap: 0.15rem;
-    }
-
-    .option-copy strong {
-        overflow-wrap: anywhere;
-        font-size: 0.9rem;
-        font-weight: 700;
-    }
-
-    .option-copy small {
-        color: #716b86;
-        font-size: 0.75rem;
-    }
-
-    .select-option > i {
-        color: var(--pink);
-        font-size: 0.75rem;
-    }
-
-    .empty-state {
-        margin: 0;
-        padding: 1.35rem;
-        color: #716b86;
-        text-align: center;
-        font-size: 0.88rem;
-    }
-
-    @media (max-width: 680px) {
-        .select-popover {
-            position: fixed;
-            top: auto;
-            right: 0.75rem;
-            bottom: 0.75rem;
-            left: 0.75rem;
-            z-index: 70;
-            border-radius: 1.25rem;
-            box-shadow: 0 1.5rem 4rem rgba(8, 4, 40, 0.32);
+    .results button.option[aria-selected="true"] { font-weight: 700; }
+    .short, .group { font-size: .8rem; color: var(--brand-indigo); font-weight: 750; }
+    .short { white-space: nowrap; margin-left: auto; background: #ebe8f6; border-radius: .3rem; padding: .2rem .4rem; }
+    .group, .results p { margin: 0; padding: .5rem .75rem; }
+    .results p { color: var(--form-muted); }
+    .results.compact button.option { display: block; padding: .3rem .45rem; font-size: .85rem; line-height: 1.25; }
+    .compact .emoji { margin-right: .4rem; font-size: 1rem; }
+    .compact .short { margin-left: .4rem; }
+    @media (max-width: 560px) {
+        .results:not(.compact) button.option:has(.short) {
+            display: grid; grid-template-columns: auto 1fr auto; gap: .35rem .6rem;
         }
-
-        .option-list {
-            max-height: min(24rem, 58vh);
-        }
-
-        .select-option {
-            min-height: 3.2rem;
-        }
+        .results:not(.compact) .option .short { grid-area: 1 / 2; justify-self: start; margin: 0; }
+        .results:not(.compact) .option:has(.short) .name { grid-area: 2 / 1 / auto / -1; font-size: .9rem; }
     }
 </style>

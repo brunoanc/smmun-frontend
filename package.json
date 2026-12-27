@@ -3,6 +3,12 @@
     "private": true,
     "version": "3.0.0",
     "type": "module",
+    "engines": {
+        "node": "^22.17.0 || >=24.0.0"
+    },
+    "imports": {
+        "#lib/*": "./src/lib/*"
+    },
     "scripts": {
         "dev": "vite dev",
         "build": "vite build",
@@ -13,22 +19,24 @@
     },
     "devDependencies": {
         "@fortawesome/fontawesome-free": "^7.3.1",
-        "@sveltejs/adapter-static": "^3.0.10",
-        "@sveltejs/kit": "^2.70.3",
-        "@sveltejs/vite-plugin-svelte": "^7.3.0",
-        "@types/bootstrap": "^5.2.11",
-        "svelte": "^5.57.0",
-        "svelte-check": "^4.7.6",
-        "svelte-sitemap": "^4.0.4",
-        "typescript": "^6.0.3",
-        "vite": "^8.2.2"
+        "@sveltejs/adapter-static": "^4.0.2",
+        "@sveltejs/kit": "^3.6.0",
+        "@sveltejs/ts-content-mapper": "^0.2.2",
+        "@sveltejs/vite-plugin-svelte": "^7.4.0",
+        "@types/node": "^26.6.12",
+        "@types/subset-font": "^2.3.0",
+        "subset-font": "^2.10.0",
+        "svelte": "^5.63.0",
+        "svelte-check": "^4.8.2",
+        "svelte-sitemap": "^4.1.3",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.5"
     },
     "dependencies": {
-        "@behold/svelte": "^0.1.7",
-        "@popperjs/core": "^2.11.8",
-        "bootstrap": "^5.3.8",
+        "@pdf-lib/fontkit": "^1.1.1",
         "country-flag-emoji-polyfill": "^0.1.10",
-        "intl-tel-input": "^29.2.3"
+        "intl-tel-input": "^29.2.3",
+        "pdf-lib": "^1.17.1"
     },
     "overrides": {
 		"cookie": "^1.1.1",

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { registroConfig } from "$lib/data/registro";
+    import { siteConfig } from "#lib/data/site.ts";
 </script>
 
 <footer>
@@ -11,15 +11,15 @@
             <img src="/assets/img/logos/principal.svg" alt="Logo del SMMUN" />
             <div>
                 <p>Modelo de Naciones Unidas<br />del Sureste Mexicano</p>
-                <span>{registroConfig.edicion} · <em>{registroConfig.lema}</em></span>
+                <span>{siteConfig.edicion} - <em>{siteConfig.lema}</em></span>
             </div>
         </div>
 
         <div class="contact">
             <h2>¡Ponte en contacto!</h2>
-            <a href={`mailto:${registroConfig.contactos.secretariaGeneral}`}>{registroConfig.contactos.secretariaGeneral}</a>
-            <a href={`mailto:${registroConfig.contactos.contacto}`}>{registroConfig.contactos.contacto}</a>
-            <a href={`mailto:${registroConfig.contactos.finanzas}`}>{registroConfig.contactos.finanzas}</a>
+            <a href={`mailto:${siteConfig.contactos.secretariaGeneral}`}>{siteConfig.contactos.secretariaGeneral}</a>
+            <a href={`mailto:${siteConfig.contactos.contacto}`}>{siteConfig.contactos.contacto}</a>
+            <a href={`mailto:${siteConfig.contactos.finanzas}`}>{siteConfig.contactos.finanzas}</a>
         </div>
 
         <div class="social">

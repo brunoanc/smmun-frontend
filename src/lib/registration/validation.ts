@@ -1,6 +1,22 @@
-import { MODELO_SCHOOL, type Participant } from './apps-script';
+const receiptTypes: Record<string, readonly string[]> = {
+    "pdf": ["application/pdf"],
+    "png": ["image/png"],
+    "jpg": ["image/jpeg", "image/jpg", "image/pjpeg"],
+    "jpeg": ["image/jpeg", "image/jpg", "image/pjpeg"],
+    "webp": ["image/webp"]
+};
 
-export type ValidationIssue = { field: string; message: string; step: number };
+export function registrationDocumentUrl(value: unknown) {
+    const url = typeof value === "string" ? value.trim() : "";
+    if (/^\/(?!\/)[^\\\s]+$/.test(url)) return url;
+    if (!/^https?:\/\/\S+$/i.test(url)) return "";
+    try {
+        new URL(url);
+        return url;
+    } catch {
+        return "";
+    }
+}
 
 export function isValidEmail(value: string): boolean {
     const email = value.trim();
@@ -8,50 +24,37 @@ export function isValidEmail(value: string): boolean {
     const parts = email.split('@');
     if (parts.length !== 2) return false;
     const [local, domain] = parts;
-    return local.length <= 64 && /^[A-Z0-9_%+.-]+$/i.test(local) && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
-        && domain.includes('.') && domain.split('.').every(label => /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label) && label.length <= 63)
-        && /^[A-Z]{2,}$/i.test(domain.split('.').slice(-1)[0] || '');
+    const labels = domain.split('.');
+    return local.length <= 64 && /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
+        && labels.length > 1 && labels.every(label => /^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/i.test(label) && label.length <= 63)
+        && /^(?:[A-Z]{2,}|xn--[A-Z0-9-]+)$/i.test(labels.at(-1) ?? '');
 }
 
-export function isValidPhone(value: string): boolean {
-    const phone = value.trim();
-    const digits = phone.replace(/\D/g, '');
-    return /^\+?[0-9 ().-]+$/.test(phone) && digits.length >= 7 && digits.length <= 15 && phone.length <= 40;
+export type ReceiptRequirements = { maxReceiptBytes: number; receiptExtensions: string[] };
+
+export function validReceiptRequirements(r: ReceiptRequirements) {
+    return Number.isSafeInteger(r?.maxReceiptBytes) && r.maxReceiptBytes > 0
+        && Array.isArray(r.receiptExtensions) && r.receiptExtensions.length > 0
+        && r.receiptExtensions.every(ext => typeof ext === "string" && Object.hasOwn(receiptTypes, ext));
 }
 
-export function validateParticipant(participant: Participant, onlyStep?: number): ValidationIssue | undefined {
-    const groups: [number, string, string][] = [
-        [0, 'nombres', 'Nombres'], [0, 'primerApellido', 'Primer apellido'], [0, 'pronombres', 'Pronombres'],
-        [0, 'correo', 'Correo electrónico'], [0, 'edad', 'Edad'], [0, 'telefono', 'Número telefónico'], [0, 'escuela', 'Escuela o institución'],
-        [1, 'contactoEmergencia', 'Contacto de emergencia'], [1, 'parentesco', 'Parentesco'], [1, 'telefonoEmergencia', 'Teléfono de emergencia'],
-        [2, 'delegacionOficial', 'Delegación oficial']
-    ];
-    if (participant.delegacionOficial === 'Sí') groups.push([2, 'faculty', 'Nombre del Faculty'], [2, 'correoFaculty', 'Correo del Faculty']);
-    if (participant.escuela === MODELO_SCHOOL) {
-        if ((onlyStep === undefined || onlyStep === 2) && participant.delegacionOficial !== 'No')
-            return { field: 'escuela', step: 0, message: 'Estudiantes de Universidad Modelo Valladolid no pueden registrarse como delegación oficial.' };
-    }
-    const value = (field: string) => String(participant[field] ?? '').trim();
-    for (const [step, field, label] of groups) {
-        if (onlyStep !== undefined && onlyStep !== step) continue;
-        let message = '';
-        if (!value(field)) message = `Completa el campo ${label}.`;
-        else if (['correo', 'correoFaculty'].includes(field) && !isValidEmail(value(field))) message = `Introduce un correo válido en ${label}, por ejemplo nombre@dominio.com.`;
-        else if (['telefono', 'telefonoEmergencia'].includes(field) && !isValidPhone(value(field))) message = `${label} debe contener entre 7 y 15 dígitos, con código de país si corresponde.`;
-        else if (field === 'edad' && (!/^\d+$/.test(value(field)) || Number(value(field)) < 10 || Number(value(field)) > 100)) message = 'Introduce una edad entera entre 10 y 100 años.';
-        else if (field === 'pronombres' && !['Él', 'Ella', 'Elle', 'Prefiero no decirlo'].includes(value(field))) message = 'Selecciona una opción de pronombres válida.';
-        else if (field === 'delegacionOficial' && !['Sí', 'No'].includes(value(field))) message = 'Selecciona si formas parte de una delegación oficial.';
-        else if (value(field).length > (['correo', 'correoFaculty'].includes(field) ? 254 : 200)) message = `${label} es demasiado largo.`;
-        if (message) return { field, message, step };
-    }
-    for (const [field, step, limit] of [['segundoApellido', 0, 200], ['alergias', 1, 2000]] as const) {
-        if ((onlyStep === undefined || onlyStep === step) && value(field).length > limit) return { field, step, message: 'El texto ingresado es demasiado largo.' };
-    }
+export function receiptHint(r: ReceiptRequirements) {
+    const formats = new Set(r.receiptExtensions.map(ext => ext.toUpperCase()));
+    if (formats.has("JPG")) formats.delete("JPEG");
+    const labels = new Intl.ListFormat("es-MX", { type: "disjunction" }).format(formats);
+    const size = r.maxReceiptBytes >= 1_000_000 ? r.maxReceiptBytes / 1_000_000 + " MB" : r.maxReceiptBytes + " bytes";
+    return labels + " de hasta " + size + ".";
 }
 
-export function validateReceipt(file: File | null): string {
-    if (!file) return 'Adjunta tu comprobante de pago.';
-    if (file.size === 0 || file.size > 5 * 1024 * 1024) return 'El comprobante debe tener contenido y pesar como máximo 5 MB.';
-    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) return 'Selecciona un archivo PDF, JPG o PNG.';
-    return '';
+export function validReceiptType(file: File, r: ReceiptRequirements): string | undefined {
+    const extension = file.name.toLowerCase().match(/\.([a-z]+)$/)?.[1];
+    if (!extension || !r.receiptExtensions.includes(extension) || !file.size || file.size > r.maxReceiptBytes) return;
+    const types = receiptTypes[extension];
+    if (!types || (file.type && file.type !== "application/octet-stream" && !types.includes(file.type))) return;
+    return types[0];
+}
+
+export function validateReceipt(file: File | undefined, r: ReceiptRequirements): string {
+    if (!file) return "Adjunta tu comprobante de pago.";
+    return validReceiptType(file, r) ? "" : "Selecciona un archivo " + receiptHint(r);
 }
