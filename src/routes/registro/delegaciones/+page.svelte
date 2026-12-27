@@ -87,7 +87,7 @@
     const birthDates = $derived(status?.open
         ? birthDateRange(status.startsOn, status.requirements.minAge, status.requirements.maxAge)
         : { min: "", max: "" });
-    const delegationLimit = $derived(status?.open ? status.requirements.maxDelegationPreferences : 0);
+    const delegationLimit = (committee: string) => committee === "Corte IDH" ? 1 : (status?.open ? status.requirements.maxDelegationPreferences : 0);
     const optionsFor = (committee: string) => options.filter(option => option.committee === committee);
     const paymentRequired = $derived(status?.open && status.paymentRequired);
 
@@ -236,7 +236,7 @@
             const choice = choices[index];
             if (!choice?.committee) return { committee: "", ids: [] };
             const available = optionsFor(choice.committee);
-            const limit = Math.min(delegationLimit, available.length);
+            const limit = Math.min(delegationLimit(choice.committee), available.length);
             const ids = choice.ids.filter(id => available.some(option => option.id === id)).slice(0, limit);
             if (ids.length === choice.ids.filter(Boolean).length && choice.ids.length <= limit)
                 return { committee: choice.committee, ids: choice.ids };
@@ -385,7 +385,7 @@
     function validPreferences() {
         return new Set(preferences.map(choice => choice.committee)).size === preferences.length &&
             preferences.every(choice => choice.committee && new Set(choice.ids).size === choice.ids.length &&
-                choice.ids.filter(Boolean).length === Math.min(delegationLimit, optionsFor(choice.committee).length));
+                choice.ids.filter(Boolean).length === Math.min(delegationLimit(choice.committee), optionsFor(choice.committee).length));
     }
 
     async function advance(event: SubmitEvent & { currentTarget: HTMLFormElement }) {
@@ -724,10 +724,10 @@
                                         </div>
                                         <hr />
                                     {/if}
-                                    {#each delegations.slice(0, delegationLimit) as optionAtRank, rank (optionAtRank.value)}
+                                    {#each delegations.slice(0, delegationLimit(choice.committee)) as optionAtRank, rank (optionAtRank.value)}
                                         <SearchSelect id={`delegation-${index}-${rank}`}
-                                            label={ordinal(rank) + " opción de delegación"}
-                                            placeholder="Buscar delegación…"
+                                            label={choice.committee === "Corte IDH" ? "Rol" : ordinal(rank) + " opción de delegación"}
+                                            placeholder={choice.committee === "Corte IDH" ? "Buscar rol…" : "Buscar delegación…"}
                                             options={delegations} value={choice.ids[rank] ?? ""}
                                             disabledValues={choice.ids.slice(0, rank)}
                                             onchange={id => setDelegation(index, rank, id)} />
