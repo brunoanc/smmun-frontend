@@ -43,7 +43,7 @@
         review_changed: "Las condiciones del registro se actualizaron. Revisa la información antes de volver a enviar la solicitud.",
         ineligible: "Verifica que la fecha de nacimiento de cada participante cumpla el requisito de edad.",
         invalid_field: "Completa o corrige los datos de cada participante.",
-        invalid_submission: "Revisa los datos y la aceptación del reglamento antes de volver a enviar la solicitud.",
+        invalid_submission: "Revisa los datos y la confirmación final antes de volver a enviar la solicitud.",
         upload_failed: "No se pudo guardar el comprobante. Vuelve a intentarlo.",
         submission_rejected: "No se registró tu solicitud. Revisa los datos antes de volver a enviarla.",
         rate_limited: "Se alcanzó el límite de intentos. Vuelve a intentarlo en un minuto.",
