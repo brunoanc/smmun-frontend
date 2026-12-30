@@ -3,7 +3,7 @@
     import { asset } from "$app/paths";
     import { committeeSlideText } from "#lib/data/committeeSlides.ts";
 
-    let { committee }: { committee: string } = $props();
+    let { committee, abbreviation }: { committee: string; abbreviation: string } = $props();
     const root = "assets/img/comites/";
     const folder = $derived(root + committee.trim().toLowerCase().replace(/\s+/g, "_") + "/");
     const slides = $derived(assets
@@ -48,13 +48,13 @@
     {const file = $derived(slide.slice(root.length))}
     {const previewPath = $derived(folder + "preview/" + slide.slice(folder.length))}
     {const preview = $derived(assets.find(({ path }) => path === previewPath)?.path ?? slide)}
-    {const description = $derived(committeeSlideText[file] ?? "Tópicos de " + committee + ", imagen " + (index + 1))}
+    {const description = $derived(committeeSlideText[file] ?? "Tópicos de " + abbreviation + ", imagen " + (index + 1))}
     {const language = $derived(file.startsWith("icrc/") ? "en" : "es")}
-    <button type="button" class="secondary topics" aria-haspopup="dialog" aria-label={"Ver tópicos de " + committee}
+    <button type="button" class="secondary topics" aria-haspopup="dialog" aria-label={"Ver tópicos de " + abbreviation}
         onclick={() => { open = true; dialog?.showModal(); }}>
         <i class="fa-regular fa-images" aria-hidden="true"></i> Ver tópicos
     </button>
-    <dialog bind:this={dialog} closedby="any" aria-label={"Tópicos de " + committee}
+    <dialog bind:this={dialog} closedby="any" aria-label={"Tópicos de " + abbreviation}
         onclose={() => { open = false; index = 0; imageState = "loading"; }}
         ontouchstart={event => start = event.touches.length === 1 ? event.touches[0] : undefined}
         ontouchend={swipe}
@@ -63,7 +63,7 @@
             if (event.key === "ArrowRight") move(1);
         }}>
         <div class="toolbar">
-            <strong>{committee}</strong>
+            <strong>{abbreviation}</strong>
             <a href={asset(slide)} target="_blank" rel="noopener" aria-label="Abrir imagen en otra pestaña" title="Abrir imagen en otra pestaña">
                 <i class="fa-solid fa-expand" aria-hidden="true"></i>
             </a>

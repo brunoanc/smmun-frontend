@@ -32,9 +32,10 @@
         const exact: PreferenceOption[] = [];
         const partial: PreferenceOption[] = [];
         for (const option of options) {
-            const short = searchKey(option.abbreviation ?? option.alias ?? "");
-            if (short === key) exact.push(option);
-            else if (short.includes(key) || searchKey(option.label).includes(key) ||
+            const short = searchKey(option.abbreviation ?? "");
+            const alias = searchKey(option.alias ?? "");
+            if (short === key || alias === key) exact.push(option);
+            else if (short.includes(key) || alias.includes(key) || searchKey(option.label).includes(key) ||
                 (option.group && searchKey(option.group).includes(key))) partial.push(option);
         }
         return [...exact, ...partial];
@@ -243,7 +244,7 @@
                             <span class="emoji" aria-hidden="true">{option.emoji}</span>
                             <span class="name">
                                 {@render highlighted(option.label)}
-                                {#if option.alias && key && searchKey(option.alias).includes(key) && !searchKey(option.label).includes(key)}
+                                {#if !option.abbreviation && option.alias && key && searchKey(option.alias).includes(key) && !searchKey(option.label).includes(key)}
                                     <span class="alias">{@render highlighted(option.alias)}</span>
                                 {/if}
                                 {#if !enabled(option)}<span class="used">Ya seleccionado</span>{/if}

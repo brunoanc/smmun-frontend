@@ -26,13 +26,17 @@ export function splitMatch(text: string, key: string) {
     return [text.slice(0, first.index), text.slice(first.index, end), text.slice(end)];
 }
 
+export function committeeAbbreviation(committee: string) {
+    return committee.trim().toLowerCase() === "major" ? "UNMGCY" : committee;
+}
+
 export function committeeOption(option: Option): PreferenceOption {
+    const abbreviation = committeeAbbreviation(option.committee);
     return {
         value: option.committee,
         label: option.committeeName,
-        ...(option.committee === option.committeeName
-            ? { alias: option.committee }
-            : { abbreviation: option.committee }),
+        abbreviation: abbreviation === option.committeeName ? undefined : abbreviation,
+        alias: option.committee,
         emoji: option.committeeEmoji
     };
 }

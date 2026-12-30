@@ -7,7 +7,7 @@
     import type { Confirmation } from "#lib/registration/submission.ts";
     import SearchSelect from "#lib/components/SearchSelect.svelte";
     import CommitteeCarousel from "#lib/components/CommitteeCarousel.svelte";
-    import { committeeOption, delegationOptions } from "#lib/registration/preferenceOptions.ts";
+    import { committeeAbbreviation, committeeOption, delegationOptions } from "#lib/registration/preferenceOptions.ts";
     import RegistrationReceipt from "#lib/components/RegistrationReceipt.svelte";
     import RegistrationConsent from "#lib/components/RegistrationConsent.svelte";
     import RegistrationFolio from "#lib/components/RegistrationFolio.svelte";
@@ -520,7 +520,7 @@
                 {#each data.preferences as choice, i (i)}
                     {const available = $derived(optionsFor(choice.committee))}
                     <li>
-                        <strong><span class="emoji" aria-hidden="true">{committees.get(choice.committee)?.committeeEmoji}</span> {choice.committee}</strong>
+                        <strong><span class="emoji" aria-hidden="true">{committees.get(choice.committee)?.committeeEmoji}</span> {committeeAbbreviation(choice.committee)}</strong>
                         <div class="ranked-delegations">
                             {#each choice.ids as id, j (j)}
                                 {const option = $derived(available.find(item => item.id === id))}
@@ -704,16 +704,17 @@
                                         disabledValues={preferences.slice(0, index).map(other => other.committee)}
                                         onchange={committee => setCommittee(index, committee)} />
                                     {#if choice.committee}
+                                        {const abbreviation = $derived(committeeAbbreviation(choice.committee))}
                                         <div class="committee-actions">
-                                            <CommitteeCarousel committee={choice.committee} />
+                                            <CommitteeCarousel committee={choice.committee} {abbreviation} />
                                             <div class="reorder">
                                                 {#if index > 0}
-                                                    <button type="button" class="secondary" aria-label={"Subir " + choice.committee} onclick={() => movePreference(index, index - 1)}>
+                                                    <button type="button" class="secondary" aria-label={"Subir " + abbreviation} onclick={() => movePreference(index, index - 1)}>
                                                         <i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Subir
                                                     </button>
                                                 {/if}
                                                 {#if index < preferences.length - 1}
-                                                    <button type="button" class="secondary" aria-label={"Bajar " + choice.committee} onclick={() => movePreference(index, index + 1)}>
+                                                    <button type="button" class="secondary" aria-label={"Bajar " + abbreviation} onclick={() => movePreference(index, index + 1)}>
                                                         <i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Bajar
                                                     </button>
                                                 {/if}
