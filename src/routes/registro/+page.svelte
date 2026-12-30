@@ -113,14 +113,23 @@
         background: #fdca40;
         color: #190f5b;
         padding: .85rem 1.5rem;
+        border: 1px solid transparent;
         border-radius: .5rem;
+        cursor: pointer;
         font-size: 1.125rem;
         font-weight: 800;
         line-height: 1.3;
         text-align: center;
         text-decoration: none;
     }
-    .delegation-link:focus-visible { outline: 2px solid #00608a; outline-offset: 3px; }
+    .delegation-link:hover { opacity: .85; border-color: currentColor; }
+    .delegation-link:active { opacity: .7; }
+    .delegation-link:focus-visible { outline: 3px solid #00608a; outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .delegation-link { transition: opacity .15s ease, border-color .15s ease; }
+    }
+
     .registration-hero {
         position: relative;
         overflow: hidden;
@@ -273,7 +282,7 @@
         letter-spacing: 0.1em;
         text-transform: uppercase;
         cursor: not-allowed;
-        opacity: 0.62;
+        opacity: .65;
     }
 
     @media (max-width: 850px) {

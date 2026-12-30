@@ -40,7 +40,7 @@
                     <ul class="fees">
                         <li><strong>Delegación individual</strong> {fee(fees?.individual, "individual")}</li>
                         <li><strong>Codelegación en binas</strong> {fee(fees?.codelegation, "pair")}</li>
-                        <li><strong>Delegación oficial{#if fees} (mínimo {fees.minRosterSize} {fees.minRosterSize === 1 ? "persona" : "personas"}){/if}</strong> {fee(fees?.officialPerPerson, "official")}</li>
+                        <li><strong>Delegación oficial{#if fees}{" "}(mínimo {fees.minRosterSize} {fees.minRosterSize === 1 ? "persona" : "personas"}){/if}</strong> {fee(fees?.officialPerPerson, "official")}</li>
                     </ul>
                 {/await}
             {/if}

@@ -7,5 +7,5 @@
 
 <label class="consent">
     <input id="consent" type="checkbox" bind:checked={accepted} required />
-    Confirmo que los datos son correctos y me comprometo a respetar el protocolo del SMMUN{#if url} y el <a href={url} target="_blank" rel="noopener noreferrer">reglamento</a>{/if}.
+    Confirmo que los datos son correctos y me comprometo a respetar el protocolo del SMMUN{#if url}{" y el "}<a href={url} target="_blank" rel="noopener noreferrer">reglamento</a>{/if}.
 </label>
