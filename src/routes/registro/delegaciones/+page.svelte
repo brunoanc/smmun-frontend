@@ -542,7 +542,6 @@
             {#if result.waitlisted}<i class="fa-solid fa-clock" aria-hidden="true"></i>{/if}
             ¡Muchas gracias, {new Intl.ListFormat("es").format(names)}!
         </h2>
-        {#if !result.waitlisted}<p>Recibimos tu solicitud de registro.</p>{/if}
         <RegistrationFolio edition={status.edition} {...result} />
         <p>Te invitamos a estar pendiente de tu correo. {#if people === 1}Enviaremos el acuse a <strong>{participants[0].email}</strong>.{/if}</p>
         {#if !result.waitlisted}<p>El Comité Organizador te comunicará la asignación una vez confirmada.</p>{/if}
@@ -580,7 +579,9 @@
                 </p>
             {/if}
             <form novalidate {...fieldValidation} onsubmit={advance}>
-                <p class="intro">Los campos con asterisco (*) son obligatorios.</p>
+                {#if step < 2 || (step === 2 && committees.size > 0)}
+                    <p class="intro">Los campos con asterisco (*) son obligatorios.</p>
+                {/if}
                 <fieldset disabled={busy}>
                     {#if step === 0}
                         <div class="form-card stacked">
@@ -637,20 +638,17 @@
                                                 if (!event.currentTarget.validity.customError && codePattern.test(codes[index])) void lookup(index);
                                             }} />
                                     </label>
-                                    {#if index === 1 && duplicateCode}
-                                        <small>Revisa el código que te entregó tu Faculty Advisor.</small>
-                                    {:else if verifiedCodes[index] && verifiedCodes[index] === codes[index]}
-                                        <p class="verified" role="status">
-                                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Código validado.
-                                            {#if delegationNames[index]}Delegación oficial: <strong>{delegationNames[index]}</strong>.{/if}
-                                            <small>Si el nombre requiere una corrección, edítalo en los campos correspondientes.</small>
-                                        </p>
-                                    {:else}
+                                    {#if !verifiedCodes[index] || verifiedCodes[index] !== codes[index]}
                                         <button class="secondary" type="button" bind:this={codeButtons[index]}
                                             aria-disabled={validating[index]} aria-live="polite" onclick={() => lookup(index)}>
                                             {#if validating[index]}<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Validando código…
                                             {:else}Validar código{/if}
                                         </button>
+                                    {:else if index === 0 || !duplicateCode}
+                                        <p class="verified" role="status">
+                                            <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Código validado.
+                                            {#if delegationNames[index]}Delegación oficial: <strong>{delegationNames[index]}</strong>.{/if}
+                                        </p>
                                     {/if}
                                     <hr />
                                 {/if}
@@ -672,7 +670,6 @@
                                                         {/each}
                                                     </select>
                                                 {:else if type === "textarea"}
-                                                    <small>Deja este campo en blanco si no corresponde.</small>
                                                     <textarea placeholder={placeholders[key]} bind:value={person[key]} maxlength={needsLimit}></textarea>
                                                     <small class="counter">{person[key].length} / {needsLimit} caracteres</small>
                                                 {:else if type === "email"}

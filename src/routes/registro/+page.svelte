@@ -74,7 +74,6 @@
     <img class="hero-star star-right" src="/assets/img/stars/8.svg" alt="" />
     <span>¡Forma parte del SMMUN!</span>
     <h1>Registro {siteConfig.anio}</h1>
-    <p>Consulta las convocatorias de esta edición.</p>
 </section>
 
 <section class="registration-options" aria-label="Convocatorias">
@@ -146,14 +145,6 @@
         font-family: "Binate", "Raleway", sans-serif;
         font-size: clamp(3.3rem, 8vw, 8rem);
         line-height: 0.92;
-    }
-
-    .registration-hero p {
-        max-width: 42rem;
-        margin: clamp(2.25rem, 3vw, 3rem) auto 0;
-        color: rgba(255, 255, 255, 0.86);
-        font-size: clamp(1rem, 1.35vw, 1.2rem);
-        line-height: 1.65;
     }
 
     .hero-star {

@@ -5,7 +5,7 @@
     import RegistrationFolio from "./RegistrationFolio.svelte";
     import TituloRegistro from "#lib/components/TituloRegistro.svelte";
     import {
-        draftChanges, draftHours, draftPrefix, isCurrent, listDrafts, resolveDraft, saveDraft, temporaryReference, withDraftLock, writeDraft, type Draft
+        draftChanges, draftPrefix, isCurrent, listDrafts, resolveDraft, saveDraft, temporaryReference, withDraftLock, writeDraft, type Draft
     } from "#lib/registration/drafts.ts";
     import { submitRegistration, submissionStatus, type Confirmation } from "#lib/registration/submission.ts";
     import { focusField } from "#lib/registration/fieldValidation.ts";
@@ -385,7 +385,6 @@
             {@render lookup(saved)}
         {:else if pending && saved}
             <div class="form-card">
-                <h2>Tienes una solicitud sin terminar</h2>
                 {#if !reloadRequired}
                     <p>Tienes una inscripción en progreso, ¿deseas retomarla?</p>
                 {/if}
@@ -401,7 +400,7 @@
         {:else if !edition || loadedKey === key}
             {#if completed && failed && saved?.storage}
                 <p class="message problem" role="alert">Recibimos tu solicitud, pero no pudimos eliminar el borrador. Borra los datos de este sitio en tu navegador.</p>
-            {:else if edition && !completed}
+            {:else if edition && !completed && (failed || saved)}
                 <div class="draft">
                     {#if failed}
                         <p class="message problem" role="alert">No pudimos guardar tu progreso. Mantén esta página abierta hasta terminar.</p>
@@ -409,10 +408,8 @@
                         <small role="status">
                             <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                             {#if saved?.storage === "sessionStorage"}Borrador guardado solo en esta pestaña. Mantenla abierta para conservar tu progreso.
-                            {:else if resumed && saved}Borrador recuperado. Los cambios se guardan en este navegador.
-                            {:else if saved}Borrador guardado en este navegador.
-                            {:else}Tu progreso se guardará automáticamente en este navegador.{/if}
-                            El borrador caduca después de {draftHours} horas sin cambios.
+                            {:else if resumed}Borrador recuperado.
+                            {:else}Borrador guardado en este navegador.{/if}
                         </small>
                     {/if}
                     {#if saved}
