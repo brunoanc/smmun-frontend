@@ -24,7 +24,7 @@
         get invalid_receipt() { return status?.open ? "Adjunta un archivo " + receiptHint(status.requirements) : "Revisa tu comprobante."; },
         invalid_roster: "Completa el nombre de cada integrante.",
         invalid_contact: "Revisa los datos de contacto.",
-        invalid_submission: "Revisa los datos y la aceptación del reglamento antes de volver a enviar la solicitud.",
+        invalid_submission: "Revisa los datos y la confirmación final antes de volver a enviar la solicitud.",
         upload_failed: "No se pudo guardar el comprobante. Vuelve a intentarlo.",
         submission_rejected: "No se registró tu solicitud. Revisa los datos antes de volver a enviarla.",
         too_large: "El envío supera el tamaño permitido. Revisa el archivo adjunto."
@@ -241,7 +241,7 @@
                 if (!next.open) return;
                 await showError(changed
                     ? "Los datos de pago cambiaron. Verifica el importe y la cuenta de destino antes de volver a adjuntar tu comprobante."
-                    : "Cambió la configuración. Revisa la tarifa, el total y el reglamento antes de continuar.");
+                    : "Cambió la configuración. Revisa la tarifa, el total y los documentos antes de continuar.");
             } else if (result.error === "closed") {
                 status = { open: false, state: "closed" };
                 await focusHeading();
@@ -370,7 +370,7 @@
                 <div class="amount"><span>{roster.length} × {money.format(status.unitAmount / 100)} por persona</span><strong>{total} MXN</strong></div>
                 {#key receiptRevision}<RegistrationReceipt requirements={status.requirements} instructions={status.instructions} clabe={status.clabe} bind:files={receiptFiles} />{/key}
             </fieldset>
-            {#key kind}<RegistrationConsent bind:accepted rulesUrl="/registro/faculty/reglamento/#desde-registro" />{/key}
+            {#key kind}<RegistrationConsent bind:accepted rulesUrl={status.rulesUrl} />{/key}
             <div class="actions"><button type="submit">Revisar solicitud</button></div>
         </form>
         {#if reviewing}

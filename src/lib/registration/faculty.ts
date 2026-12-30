@@ -2,7 +2,7 @@ import { siteConfig } from "../data/site.ts";
 import { positiveInteger, timeout, validRegistrationStatus, type Closed, type Open } from "./status.ts";
 
 export type FacultyStatus = Closed | Open & {
-    state: "open"; unitAmount: number; paymentRevision: string;
+    state: "open"; rulesUrl?: string | null; rulesVersion?: string | null; unitAmount: number; paymentRevision: string;
     requirements: { minRosterSize: number; minExpansionSize: number };
 };
 
